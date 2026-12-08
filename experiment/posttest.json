@@ -2,37 +2,71 @@
   "version": 2.0,
   "questions": [
     {
-      "question": "This is a Sample Question 1?",
+      "question": "What is the main purpose of an EDFA?",
       "answers": {
-        "a": "answer1",
-        "b": "answer2",
-        "c": "answer3",
-        "d": "answer4"
+        "a": "To amplify optical signals",
+        "b": "To convert light into sound",
+        "c": "To generate electrical power",
+        "d": "To store optical data"
       },
       "explanations": {
-        "a": "Explanation 1  <a href='www.google.com'>here</a>",
-        "b": "Explanation 2",
-        "c": "Explanation 2",
-        "d": "Explanation 2"
+        "a": "Correct. EDFA increases optical signal power.",
+        "b": "EDFA does not convert light into sound.",
+        "c": "EDFA is an optical amplifier.",
+        "d": "EDFA does not store data."
       },
       "correctAnswer": "a",
       "difficulty": "beginner"
     },
     {
-      "question": "This is a Sample Question 2?",
+      "question": "Which wavelength is commonly used for pumping erbium ions?",
       "answers": {
-        "a": "answer1",
-        "b": "answer2",
-        "c": "answer3",
-        "d": "answer4"
+        "a": "650 nm",
+        "b": "980 nm",
+        "c": "1550 nm",
+        "d": "2000 nm"
       },
       "explanations": {
-        "a": "Explanation 1  <a href='www.google.com'>here</a>",
-        "b": "Explanation 2",
-        "c": "Explanation 2",
-        "d": "Explanation 2"
+        "a": "650 nm is not a common EDFA pump wavelength.",
+        "b": "980 nm is a commonly used pump wavelength.",
+        "c": "1550 nm is commonly used for optical signals.",
+        "d": "2000 nm is not a common EDFA pump wavelength."
+      },
+      "correctAnswer": "b",
+      "difficulty": "beginner"
+    },
+    {
+      "question": "Which parameter indicates the amplification provided by EDFA?",
+      "answers": {
+        "a": "Frequency",
+        "b": "Wavelength",
+        "c": "Gain",
+        "d": "Fiber length"
+      },
+      "explanations": {
+        "a": "Frequency describes signal oscillations.",
+        "b": "Wavelength describes the optical signal.",
+        "c": "Gain represents signal amplification.",
+        "d": "Fiber length is not the amplification parameter."
       },
       "correctAnswer": "c",
+      "difficulty": "beginner"
+    },
+    {
+      "question": "What does Noise Figure indicate?",
+      "answers": {
+        "a": "Fiber thickness",
+        "b": "Signal frequency",
+        "c": "Pump wavelength",
+        "d": "Effect of amplifier noise on signal quality"
+      },
+      "explanations": {
+        "a": "It does not indicate fiber thickness.",
+        "b": "It does not indicate signal frequency.",
+        "c": "It does not indicate pump wavelength.",
+        "d": "Correct. Noise Figure indicates degradation in signal-to-noise ratio."
+      },
+      "correctAnswer": "d",
       "difficulty": "beginner"
     }
   ]
