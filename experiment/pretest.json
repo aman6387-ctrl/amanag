@@ -2,37 +2,71 @@
   "version": 2.0,
   "questions": [
     {
-      "question": "This is a Sample Question 1?",
+      "question": "What is the full form of EDFA?",
       "answers": {
-        "a": "answer1",
-        "b": "answer2",
-        "c": "answer3",
-        "d": "answer4"
+        "a": "Electronic Data Fiber Amplifier",
+        "b": "Erbium-Doped Fiber Amplifier",
+        "c": "Energy Driven Fiber Amplifier",
+        "d": "Electrical Doppler Fiber Amplifier"
       },
       "explanations": {
-        "a": "Explanation 1  <a href='www.google.com'>here</a>",
-        "b": "Explanation 2",
-        "c": "Explanation 2",
-        "d": "Explanation 2"
+        "a": "This is not the correct expansion.",
+        "b": "EDFA stands for Erbium-Doped Fiber Amplifier.",
+        "c": "This is not the correct expansion.",
+        "d": "This is not the correct expansion."
       },
-      "correctAnswer": "a",
+      "correctAnswer": "b",
       "difficulty": "beginner"
     },
     {
-      "question": "This is a Sample Question 2?",
+      "question": "EDFA works on which principle?",
       "answers": {
-        "a": "answer1",
-        "b": "answer2",
-        "c": "answer3",
-        "d": "answer4"
+        "a": "Reflection",
+        "b": "Refraction",
+        "c": "Stimulated Emission",
+        "d": "Diffraction"
       },
       "explanations": {
-        "a": "Explanation 1  <a href='www.google.com'>here</a>",
-        "b": "Explanation 2",
-        "c": "Explanation 2",
-        "d": "Explanation 2"
+        "a": "Reflection is not the amplification principle.",
+        "b": "Refraction changes the direction of light.",
+        "c": "EDFA works on stimulated emission.",
+        "d": "Diffraction is not the amplification principle."
       },
       "correctAnswer": "c",
+      "difficulty": "beginner"
+    },
+    {
+      "question": "Which element is doped in the fiber of EDFA?",
+      "answers": {
+        "a": "Copper",
+        "b": "Iron",
+        "c": "Erbium",
+        "d": "Aluminium"
+      },
+      "explanations": {
+        "a": "Copper is not used as the active dopant.",
+        "b": "Iron is not the active dopant.",
+        "c": "Erbium ions provide optical amplification.",
+        "d": "Aluminium is not the active dopant."
+      },
+      "correctAnswer": "c",
+      "difficulty": "beginner"
+    },
+    {
+      "question": "What is the function of the pump laser?",
+      "answers": {
+        "a": "To provide energy to erbium ions",
+        "b": "To convert light into sound",
+        "c": "To reduce fiber length",
+        "d": "To store data"
+      },
+      "explanations": {
+        "a": "The pump laser supplies energy to erbium ions.",
+        "b": "It does not convert light into sound.",
+        "c": "It does not change fiber length.",
+        "d": "It does not store data."
+      },
+      "correctAnswer": "a",
       "difficulty": "beginner"
     }
   ]
