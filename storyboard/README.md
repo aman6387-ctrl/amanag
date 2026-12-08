@@ -1,57 +1,106 @@
-#### Please use the [reference](https://github.com/virtual-labs/ph3-exp-dev-process/blob/main/storyboard/README.org) document to fill this template. Follow the [link](https://github.com/virtual-labs/ph3-exp-dev-process/tree/main/sample/storyboard) to view a sample storyboard document. 
+# Storyboard
 
-
-
-## Storyboard
-
-Delete this line before submission : The core principle of storyboarding is to make the lab/experiment documentation elaborated in a manner that it makes easy for any person (developer/domain and non domain faculty/student) to understand and develop the lab/experiment.
-
-Experiment 1: Name of the Experiment
+## Experiment 1: Performance Analysis of Optical Amplifiers (EDFA)
 
 ### 1. Story Outline
 
-Describe outline here ( Guide : The proposer should first draft the story outline for the proposed outline. This could be 2 or 3 paragraphs.)
+This experiment introduces students to the working principle and performance analysis of an Erbium-Doped Fiber Amplifier (EDFA). Students will learn how optical signals are amplified using erbium-doped fiber and pump laser energy.
+
+The experiment provides theoretical information and an interactive 3D simulation. Students can observe the EDFA system, change pump power and study the displayed performance parameters.
 
 ### 2. Story
 
-Describe the Story introduction here (Guide : The next step is to write a story. Story should be a brief logical description in simple English. It should talk about the overall execution of the experiment in a simplified manner. (should not include any equations/ drawings). The story should include the following points) )
+The student enters the Optical Communication Virtual Lab and selects the EDFA experiment. The experiment begins with the aim and theory sections. After understanding the basic concepts, the student proceeds to the simulation.
 
-#### 2.1 Set the Visual Stage Description:
-Describe here : (Guide : When a user lands up into a simulator, the visual stage is the first thing that user comes across. The visual stage should include all the elements to be seen by a user on an imaginary canvas.  (This should NOT include any drawings. ) )
+#### 2.1 Set the Visual Stage Description
 
-#### 2.2 Set User Objectives & Goals:
-Describe the objectives and goals in details here : (Guide : The user should clearly understand the aims and objective of the experiment. ( how he will begin experiment. in descriptive))
+The simulation displays a 3D representation of an EDFA system. The main components include an input optical signal, pump laser, erbium-doped fiber and output optical signal.
 
-#### 2.3 Set the Pathway Activities:
+A performance monitor displays pump power, gain, output power and model noise figure.
 
-Describe the pathway activites here : (Guide : Set the pathway activities in line with the learning objectives (LOs)  & with a view to achieve the goals set in introductory & pedagogy documnets.  (once he begins, how he will traverse through the entire experiment ? in descriptive))
+#### 2.2 Set User Objectives and Goals
 
-##### 2.4 Set Challenges and Questions/Complexity/Variations in Questions:
+The student will:
+- Understand the working principle of EDFA.
+- Identify the main components of the system.
+- Understand the role of the pump laser.
+- Observe the effect of pump power on displayed gain.
+- Study output power and noise figure.
 
-Describe the challenges Here : (Guide : Set Challenges and Questions/Complexity/variations in questions according to User’s level, so as to invoke the learners’ interest.  (while traversing, what challenges he will face? how he has to solve and overcome ? descriptive).)
+#### 2.3 Set the Pathway Activities
 
-##### 2.5 Allow pitfalls:
-Describe the pitfalls here: (Guide : while traversing or while solving challenge, how will we bring a situation in front of him that he commits mistake if he is not attentive , or not following procedure , descriptive)
+1. Open the EDFA experiment.
+2. Read the aim and theory.
+3. Complete the pre-test.
+4. Open the 3D simulation.
+5. Identify the input signal, pump laser and erbium-doped fiber.
+6. Observe the initial performance values.
+7. Increase pump power using the Pump +10 control.
+8. Decrease pump power using the Pump -10 control.
+9. Compare the displayed performance parameters.
+10. Complete the post-test.
 
-##### 2.6 Conclusion:
-Describe conclusion here : (Guide: This may include displaying: how much time did the user take to solve the questions/ How many questions were right?/ How many hints did the learner use. Based on this the evaluation/marking to be suggested to the user. (once he is towards the completion of the experiment, what LO he is taking along with him, what will be his probable, interpretation/conclusion , descriptive) )
+#### 2.4 Set Challenges and Questions
 
-##### 2.7 Equations/formulas: NA
-Type equations here : (Guide : ( a separate sheet having equations / programs for the lab exper3ment to be shared along with the Story submissions (1) . You can mark it as numerical reference numbers within the story narration (like we cite in the research papers) and then separately share these equations/programs sheets as a reference, do not include the equations as a whole in the narration))
-Tool can be used to integrate formula in Markdown <b> [here](http://latex.codecogs.com/eqneditor/samples/example3.php) </b>
+Students will answer questions such as:
 
+- What is the full form of EDFA?
+- Which element is used to dope the optical fiber?
+- What is the function of the pump laser?
+- What does gain represent?
+- What is the purpose of the noise figure parameter?
+
+#### 2.5 Allow Pitfalls
+
+Students may confuse pump power with signal power or may misunderstand the meaning of gain and noise figure.
+
+The experiment encourages students to change one parameter at a time and carefully compare the displayed values.
+
+#### 2.6 Conclusion
+
+After completing the experiment, students should be able to explain the working principle of EDFA, identify its main components and understand its important performance parameters.
+
+The pre-test and post-test help evaluate their learning progress.
+
+#### 2.7 Equations and Formulas
+
+The gain of an optical amplifier is expressed as:
+
+Gain (dB) = 10 log10 (Output Power / Input Power)
 
 ### 3. Flowchart
-Link to flow chart Here : Store in the  /flowchart folder within pedagogy folder in your repo
-<br>
-(Guide :The lab proposer should extract logic from the story, prepare a flowchart from the story narration and write the algorithm to execute the black box.  use Google Drawings https://docs.google.com/drawings/ (send the link to your flowchart and also attach .png by exporting it )
+
+Start → Read Aim → Study Theory → Attempt Pre-test → Open Simulation → Observe EDFA Components → Change Pump Power → Observe Performance Parameters → Record Observations → Attempt Post-test → End
 
 ### 4. Mindmap
- Link to mindmap here : Store the mindmap in both .mm & .png extension in the  /mindmap folder and include link of only .pdf verison here
- <br>
- (Guide : An elaborate mind map (connecting all the points in the experiment flow ) should be prepared and submitted by the lab proposer. The mind map should be a clear and detailed document that takes into account all minute intri5acies involved in the development of virtual lab. The mindmap should be self-content and any developer across the globe should be able to code it with all those details. using only FreeMind http://freemind.sourceforge.net/wiki/index.php/Main_Page (send the .png file and also the original .mm extension project file. )
+
+Central Topic: EDFA Performance Analysis
+
+Main branches:
+- Introduction to EDFA
+- Working Principle
+- Erbium-Doped Fiber
+- Pump Laser
+- Stimulated Emission
+- Performance Parameters
+  - Gain
+  - Output Power
+  - Noise Figure
+- Applications
+- Virtual Simulation
 
 ### 5. Storyboard
 
-Link the storyboard (.gif file ) in here :
-(Guide: This document should include sketching and description scene wise (duration, action, description). Software to be used for storyboarding : https://wonderunit.com/storyboarder/ (Its a FOSS tool).
+Scene 1: Experiment introduction and aim.
+
+Scene 2: Theory and working principle of EDFA.
+
+Scene 3: Pre-test questions.
+
+Scene 4: 3D EDFA simulation and component identification.
+
+Scene 5: Pump power adjustment and performance observation.
+
+Scene 6: Post-test and experiment conclusion.
+
+*Note:* The simulation displays simplified educational model values and does not represent calibrated laboratory measurements.
