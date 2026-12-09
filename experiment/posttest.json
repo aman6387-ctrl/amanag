@@ -97,4 +97,79 @@
       "explanations": {
         "a": "Correct. Increasing pump power can increase population inversion and gain, until saturation or other limits are reached.",
         "b": "The optical fiber remains unchanged.",
-        "c": "Signal wavele…
+        "c": "Signal wavelength does not become zero.",
+        "d": "Increasing pump power does not automatically stop the amplifier."
+      },
+      "correctAnswer": "a",
+      "difficulty": "intermediate"
+    },
+    {
+      "question": "What does optical gain represent in an EDFA?",
+      "answers": {
+        "a": "Loss of optical power",
+        "b": "Increase in signal power",
+        "c": "Decrease in fiber length",
+        "d": "Change in signal direction"
+      },
+      "explanations": {
+        "a": "Gain represents amplification, not loss.",
+        "b": "Correct. Optical gain indicates how much the signal power increases.",
+        "c": "Gain does not represent fiber length.",
+        "d": "Gain does not represent signal direction."
+      },
+      "correctAnswer": "b",
+      "difficulty": "intermediate"
+    },
+    {
+      "question": "Which equation is used to calculate optical gain in decibels?",
+      "answers": {
+        "a": "G = Pout + Pin",
+        "b": "G = Pout - Pin",
+        "c": "G(dB) = 10 log10(Pout/Pin)",
+        "d": "G = Pin/Pout"
+      },
+      "explanations": {
+        "a": "Gain is not calculated by adding input and output power.",
+        "b": "This is not the decibel gain formula.",
+        "c": "Correct. Gain in dB is ten times the base-10 logarithm of output-to-input power ratio.",
+        "d": "This is the inverse power ratio, not the standard gain formula."
+      },
+      "correctAnswer": "c",
+      "difficulty": "intermediate"
+    },
+    {
+      "question": "What is meant by population inversion in an EDFA?",
+      "answers": {
+        "a": "More erbium ions are in the higher energy state than the lower energy state",
+        "b": "All ions are removed from the fiber",
+        "c": "The fiber has no optical signal",
+        "d": "The pump laser is switched off"
+      },
+      "explanations": {
+        "a": "Correct. Population inversion is the condition needed for optical amplification by stimulated emission.",
+        "b": "Erbium ions remain in the doped fiber.",
+        "c": "Population inversion does not mean the signal is absent.",
+        "d": "Pump energy is used to establish population inversion."
+      },
+      "correctAnswer": "a",
+      "difficulty": "intermediate"
+    },
+    {
+      "question": "Which is a major advantage of EDFA in optical communication systems?",
+      "answers": {
+        "a": "It requires conversion of every optical signal into electrical form",
+        "b": "It can amplify optical signals without optical-electrical-optical conversion",
+        "c": "It works only with copper cables",
+        "d": "It removes the need for optical fibers"
+      },
+      "explanations": {
+        "a": "EDFA does not require optical-electrical-optical conversion for amplification.",
+        "b": "Correct. It directly amplifies optical signals, making long-distance communication more efficient.",
+        "c": "EDFA is used with optical fiber, not copper cables.",
+        "d": "EDFA is used within optical fiber communication systems."
+      },
+      "correctAnswer": "b",
+      "difficulty": "intermediate"
+    }
+  ]
+}
