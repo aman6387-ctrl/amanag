@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EDFA Interactive 3D Virtual Lab - Direct 3D Click</title>
+<title>EDFA Interactive 3D Virtual Lab - Floating 3D Controls</title>
 <style>
 :root{--bg:#07111f;--panel:#101e30;--line:#28415d;--cyan:#4de4ff;--green:#55e6a5;--amber:#ffbf69;--text:#eaf4ff;--muted:#9db2c9}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Arial,sans-serif;overflow:hidden}
@@ -27,14 +27,61 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .legend{position:fixed;right:16px;bottom:16px;z-index:2;background:#0a192bdc;border:1px solid var(--line);border-radius:12px;padding:10px 13px;color:var(--muted);font-size:11px}
 .legend span{color:var(--cyan)}#hint{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2;background:#0a192bdc;border:1px solid var(--line);border-radius:10px;padding:9px 13px;color:#c9d9e9;font-size:11px;white-space:nowrap}
 #tooltip{position:fixed;pointer-events:none;z-index:10;background:rgba(7,19,33,0.92);border:1px solid var(--cyan);color:#fff;padding:6px 10px;border-radius:6px;font-size:12px;display:none;box-shadow:0 4px 12px rgba(0,0,0,0.5)}
+
+/* Floating 3D Popover Control Card */
+#floatingControl{
+  position:fixed;
+  z-index:20;
+  width:240px;
+  background:rgba(11, 25, 42, 0.96);
+  border:1.5px solid var(--cyan);
+  border-radius:14px;
+  padding:14px;
+  box-shadow:0 12px 35px rgba(0,0,0,0.75), 0 0 20px rgba(77, 228, 255, 0.18);
+  backdrop-filter:blur(12px);
+  display:none;
+  transform:translate(-50%, -108%);
+}
+#floatingControl::after{
+  content:"";
+  position:absolute;
+  bottom:-8px;
+  left:50%;
+  transform:translateX(-50%);
+  border-width:8px 8px 0;
+  border-style:solid;
+  border-color:var(--cyan) transparent transparent transparent;
+}
+.fc-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;border-bottom:1px solid #23405c;padding-bottom:6px}
+.fc-title{font-size:12px;font-weight:bold;color:var(--cyan);letter-spacing:0.8px;text-transform:uppercase}
+.fc-close{background:none;border:none;color:var(--muted);font-size:16px;cursor:pointer;padding:0 4px;width:auto;margin:0}
+.fc-close:hover{color:#fff}
+.fc-val-row{display:flex;justify-content:space-between;align-items:center;margin:8px 0 4px;font-size:12px;color:#d6e8f8}
+.fc-val-row b{color:var(--amber);font-size:14px}
+.fc-step-row{display:flex;gap:6px;align-items:center;margin-top:6px}
+.fc-step-btn{width:36px;height:32px;padding:0;margin:0;background:#16314a;color:var(--cyan);border:1px solid #2e597d;border-radius:7px;font-size:16px;font-weight:bold;flex-shrink:0}
+.fc-step-btn:hover{background:#214668}
+.fc-range{margin:0;padding:0;accent-color:var(--cyan);cursor:pointer}
+.fc-toggle-btn{margin-top:10px;padding:9px;font-size:12px}
+
 @media(max-width:700px){.panel{top:75px;left:10px;width:260px;max-height:calc(100vh - 145px);padding:12px}.topbar{left:10px;right:10px}.brand{padding:8px}.brand strong{font-size:11px}.legend{display:none}#hint{left:auto;right:10px;transform:none;bottom:10px;white-space:normal;max-width:calc(100% - 290px)}}
 </style>
 </head>
 <body>
 <div id="scene"></div>
 <div id="tooltip"></div>
+
+<!-- Floating 3D Context Control Popup -->
+<div id="floatingControl">
+  <div class="fc-header">
+    <span class="fc-title" id="fcTitle">UNIT CONTROL</span>
+    <button class="fc-close" id="fcClose" title="Close">✕</button>
+  </div>
+  <div id="fcBody"></div>
+</div>
+
 <div class="topbar">
- <div class="brand"><strong>OPTICAL COMMUNICATIONS VIRTUAL LAB</strong><small>EDFA • Interactive 3D Experiment • Direct 3D Control</small></div>
+ <div class="brand"><strong>OPTICAL COMMUNICATIONS VIRTUAL LAB</strong><small>EDFA • Interactive 3D Experiment • Direct 3D Controls</small></div>
  <div class="status" id="status">SYSTEM: STANDBY</div>
 </div>
 <aside class="panel">
@@ -57,10 +104,10 @@ button:disabled{opacity:.4;cursor:not-allowed}
   <div class="metric"><small>EDFA gain</small><b id="gainRead">— dB</b></div>
   <div class="metric"><small>Signal status</small><b id="signalRead" style="font-size:13px">OFF</b></div>
  </div>
- <div class="readout" id="message">Click on the 3D Input, EDFA, or Output units directly in the scene (or use buttons) to control.</div>
- <p class="note">Tip: Click directly on the 3D boxes in the scene to toggle Input signal, EDFA amplifier, or inspect Output.</p>
+ <div class="readout" id="message">Click directly on Input, EDFA, or Output in the 3D scene to open their floating controls!</div>
+ <p class="note">Tip: Click any 3D box in the scene to toggle ON/OFF and adjust signal or pump power right there.</p>
 </aside>
-<div id="hint">Click 3D Units to Control • Drag to orbit • Scroll to zoom</div>
+<div id="hint">Click 3D Units for Controls • Drag to orbit • Scroll to zoom</div>
 <div class="legend"><span>● Cyan</span> optical wave &nbsp; <span style="color:#ffbf69">● Amber</span> pump light</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -69,6 +116,11 @@ button:disabled{opacity:.4;cursor:not-allowed}
 (() => {
 const mount = document.getElementById('scene');
 const tooltip = document.getElementById('tooltip');
+const floatingControl = document.getElementById('floatingControl');
+const fcTitle = document.getElementById('fcTitle');
+const fcBody = document.getElementById('fcBody');
+const fcClose = document.getElementById('fcClose');
+
 const scene = new THREE.Scene(); 
 scene.background = new THREE.Color(0x07111f); 
 scene.fog = new THREE.Fog(0x07111f, 18, 42);
@@ -227,6 +279,9 @@ tube([[1.05, 1.5, 0], [2.45, 1.5, 0], [3.55, 1.5, 0]], 0x27bce8);
 
 let signalSent = false, edfaOn = false, computed = null, clock = new THREE.Clock();
 let signalPhase = 0;
+let activePopupType = null;
+let activePopupUnit = null;
+
 const signalCount = 260;
 const signalPositions = new Float32Array(signalCount * 3);
 const signalGeometry = new THREE.BufferGeometry();
@@ -239,16 +294,24 @@ const signalGlow = new THREE.Line(signalGeometry, new THREE.LineBasicMaterial({c
 signalGlow.scale.set(1, 1.8, 1);
 scene.add(signalGlow);
 
+const $ = id => document.getElementById(id);
+
 function updateWaveVisuals(dt) {
   signalPhase += dt * 2.2;
   const arr = signalWave.geometry.attributes.position.array;
+  const pin = Number($('inputPower').value);
+  // Scale wave height visibly based on input signal power (-40 dBm -> 0.04, 0 dBm -> 0.16)
+  const powerNorm = (pin + 40) / 40; 
+  const baseAmp = 0.04 + powerNorm * 0.12;
+  const gainRatio = (edfaOn && computed) ? (1 + computed.gain / 25) : 1;
+
   for (let i = 0; i < signalCount; i++) {
     const t = i / (signalCount - 1), x = -3.55 + 7.10 * t;
     const center = ((signalPhase * .16) % 1);
     const distance = Math.abs(t - center);
     const envelope = Math.exp(-Math.pow(distance / .115, 2));
     const amplified = edfaOn && t > .52;
-    const amp = (amplified ? .19 : .105) * envelope;
+    const amp = (amplified ? Math.min(0.32, baseAmp * gainRatio) : baseAmp) * envelope;
     arr[i * 3] = x;
     arr[i * 3 + 1] = 1.5 + Math.sin(t * 170 - signalPhase * 18) * amp;
     arr[i * 3 + 2] = 0;
@@ -265,14 +328,14 @@ function updateDisplays() {
   sourceFace.material.emissive.setHex(signalSent ? 0x063b50 : 0);
   edfaFace.material.emissive.setHex(edfaOn ? 0x064a2d : 0);
   meterFace.material.emissive.setHex(computed ? 0x064a2d : 0);
+  const pumpNorm = Number($('pumpPower').value) / 200;
   coilMat.emissive.setHex(edfaOn ? 0x9a6415 : 0x6b3d08);
+  coilMat.emissiveIntensity = edfaOn ? (0.3 + pumpNorm * 0.8) : 0.22;
 }
 
 function setMessage(t) {
-  document.getElementById('message').textContent = t;
+  $('message').textContent = t;
 }
-
-const $ = id => document.getElementById(id);
 
 function calculateEDFA() {
   const pin = Number($('inputPower').value);
@@ -284,6 +347,32 @@ function calculateEDFA() {
   computed = { pin, pout, gain: actualGain };
   $('outRead').textContent = pout.toFixed(1) + ' dBm';
   $('gainRead').textContent = actualGain.toFixed(1) + ' dB';
+}
+
+function setInputPowerValue(val) {
+  const clamped = Math.max(-40, Math.min(0, Number(val)));
+  $('inputPower').value = clamped;
+  $('inRead').textContent = clamped.toFixed(1) + ' dBm';
+  if (signalSent && edfaOn) {
+    calculateEDFA();
+    setMessage(`Input power: ${clamped.toFixed(1)} dBm → Output: ${computed.pout.toFixed(1)} dBm.`);
+  } else if (signalSent) {
+    $('outRead').textContent = clamped.toFixed(1) + ' dBm';
+    setMessage(`Input power adjusted to ${clamped.toFixed(1)} dBm.`);
+  }
+  if (activePopupType === 'input') renderFloatingControl('input');
+}
+
+function setPumpPowerValue(val) {
+  const clamped = Math.max(0, Math.min(200, Number(val)));
+  $('pumpPower').value = clamped;
+  $('pumpLabel').textContent = clamped + ' mW';
+  if (signalSent && edfaOn) {
+    calculateEDFA();
+    updateDisplays();
+    setMessage(`Pump power: ${clamped} mW → EDFA Gain: ${computed.gain.toFixed(1)} dB.`);
+  }
+  if (activePopupType === 'edfa') renderFloatingControl('edfa');
 }
 
 function toggleInputSignal(forceState = null) {
@@ -311,7 +400,7 @@ function toggleInputSignal(forceState = null) {
       $('gainRead').textContent = '0.0 dB';
       $('signalRead').textContent = 'INPUT SENT';
       $('status').textContent = 'SYSTEM: INPUT ACTIVE';
-      setMessage('Input optical wave is active. Click on the 3D EDFA unit to amplify.');
+      setMessage('Input optical wave is active. Adjust power or click EDFA to amplify.');
     }
   } else {
     signalSent = false;
@@ -326,14 +415,15 @@ function toggleInputSignal(forceState = null) {
     $('gainRead').textContent = '— dB';
     $('signalRead').textContent = 'OFF';
     $('status').textContent = 'SYSTEM: STANDBY';
-    setMessage('Input signal stopped. Click the 3D Input unit to start again.');
+    setMessage('Input signal stopped.');
   }
   updateDisplays();
+  if (activePopupType) renderFloatingControl(activePopupType);
 }
 
 function toggleEDFA() {
   if (!signalSent) {
-    setMessage('First click on the 3D INPUT SIGNAL box to send the optical signal!');
+    setMessage('First send the Input Signal before turning EDFA ON!');
     source.scale.set(1.12, 1.12, 1.12);
     setTimeout(() => source.scale.set(1, 1, 1), 200);
     return;
@@ -346,7 +436,7 @@ function toggleEDFA() {
     $('edfaToggle').textContent = 'TURN EDFA OFF';
     $('edfaToggle').className = 'secondary';
     $('status').textContent = 'SYSTEM: AMPLIFYING';
-    setMessage('EDFA is ON (Clicked in 3D). Signal amplified with ' + computed.gain.toFixed(1) + ' dB gain.');
+    setMessage('EDFA is ON. Signal amplified with ' + computed.gain.toFixed(1) + ' dB gain.');
   } else {
     computed = null;
     $('outRead').textContent = pin.toFixed(1) + ' dBm';
@@ -358,40 +448,120 @@ function toggleEDFA() {
     setMessage('EDFA switched OFF. Signal passing without amplification.');
   }
   updateDisplays();
+  if (activePopupType) renderFloatingControl(activePopupType);
 }
 
-function inspectOutput() {
-  const pin = Number($('inputPower').value);
-  const wl = $('wavelength').value;
-  if (!signalSent) {
-    setMessage('Output Meter: No signal detected (0 mW). Click INPUT SIGNAL first.');
-  } else if (edfaOn && computed) {
-    setMessage(`Output Meter (${wl}nm): Input ${pin.toFixed(1)} dBm → Gain +${computed.gain.toFixed(1)} dB → Output ${computed.pout.toFixed(1)} dBm.`);
-  } else {
-    setMessage(`Output Meter (${wl}nm): Unamplified signal received at ${pin.toFixed(1)} dBm (EDFA is OFF).`);
+// --- FLOATING 3D POPUP CONTROL LOGIC ---
+function openFloatingControl(type, unitMesh) {
+  activePopupType = type;
+  activePopupUnit = unitMesh;
+  renderFloatingControl(type);
+  floatingControl.style.display = 'block';
+  updateFloatingPosition();
+}
+
+function closeFloatingControl() {
+  activePopupType = null;
+  activePopupUnit = null;
+  floatingControl.style.display = 'none';
+}
+
+fcClose.onclick = (e) => {
+  e.stopPropagation();
+  closeFloatingControl();
+};
+
+function renderFloatingControl(type) {
+  if (type === 'input') {
+    const pin = Number($('inputPower').value);
+    fcTitle.textContent = '01 / INPUT SIGNAL';
+    fcBody.innerHTML = `
+      <div class="fc-val-row">
+        <span>Signal Power:</span>
+        <b id="fcInVal">${pin.toFixed(1)} dBm</b>
+      </div>
+      <div class="fc-step-row">
+        <button class="fc-step-btn" id="fcInMinus" title="Decrease (-1 dBm)">−</button>
+        <input type="range" class="fc-range" id="fcInSlider" min="-40" max="0" step="1" value="${pin}">
+        <button class="fc-step-btn" id="fcInPlus" title="Increase (+1 dBm)">+</button>
+      </div>
+      <button class="fc-toggle-btn ${signalSent ? 'secondary' : ''}" id="fcInToggle">
+        ${signalSent ? 'STOP INPUT SIGNAL' : 'SEND INPUT SIGNAL'}
+      </button>
+    `;
+    $('fcInSlider').oninput = (e) => setInputPowerValue(e.target.value);
+    $('fcInMinus').onclick = () => setInputPowerValue(Number($('inputPower').value) - 1);
+    $('fcInPlus').onclick = () => setInputPowerValue(Number($('inputPower').value) + 1);
+    $('fcInToggle').onclick = () => toggleInputSignal();
+  } 
+  else if (type === 'edfa') {
+    const pump = Number($('pumpPower').value);
+    fcTitle.textContent = '02 / EDFA AMPLIFIER';
+    fcBody.innerHTML = `
+      <div class="fc-val-row">
+        <span>Pump Power:</span>
+        <b id="fcPumpVal">${pump} mW</b>
+      </div>
+      <div class="fc-step-row">
+        <button class="fc-step-btn" id="fcPumpMinus" title="Decrease (-5 mW)">−</button>
+        <input type="range" class="fc-range" id="fcPumpSlider" min="0" max="200" step="5" value="${pump}">
+        <button class="fc-step-btn" id="fcPumpPlus" title="Increase (+5 mW)">+</button>
+      </div>
+      <button class="fc-toggle-btn ${edfaOn ? 'secondary' : 'green'}" id="fcEdfaToggle" ${!signalSent ? 'disabled' : ''}>
+        ${!signalSent ? 'SEND INPUT FIRST' : (edfaOn ? 'TURN EDFA OFF' : 'TURN EDFA ON')}
+      </button>
+    `;
+    $('fcPumpSlider').oninput = (e) => setPumpPowerValue(e.target.value);
+    $('fcPumpMinus').onclick = () => setPumpPowerValue(Number($('pumpPower').value) - 5);
+    $('fcPumpPlus').onclick = () => setPumpPowerValue(Number($('pumpPower').value) + 5);
+    $('fcEdfaToggle').onclick = () => toggleEDFA();
+  } 
+  else if (type === 'output') {
+    const pin = Number($('inputPower').value);
+    const wl = $('wavelength').value;
+    const poutText = !signalSent ? '— dBm' : (edfaOn && computed ? computed.pout.toFixed(1) + ' dBm' : pin.toFixed(1) + ' dBm');
+    const gainText = !signalSent ? '— dB' : (edfaOn && computed ? '+' + computed.gain.toFixed(1) + ' dB' : '0.0 dB');
+    fcTitle.textContent = '03 / OUTPUT METER';
+    fcBody.innerHTML = `
+      <div class="fc-val-row"><span>Wavelength:</span><b>${wl} nm</b></div>
+      <div class="fc-val-row"><span>Output Power:</span><b style="color:var(--green)">${poutText}</b></div>
+      <div class="fc-val-row"><span>Net Gain:</span><b>${gainText}</b></div>
+      <button class="fc-toggle-btn secondary" id="fcResetBtn">RESET EXPERIMENT</button>
+    `;
+    $('fcResetBtn').onclick = () => {
+      toggleInputSignal(false);
+      closeFloatingControl();
+    };
   }
 }
 
-$('pumpPower').addEventListener('input', () => {
-  $('pumpLabel').textContent = $('pumpPower').value + ' mW';
-  if (signalSent && edfaOn) {
-    calculateEDFA();
-    setMessage('Pump power adjusted: Gain is now ' + computed.gain.toFixed(1) + ' dB.');
-  }
-});
+function updateFloatingPosition() {
+  if (!activePopupUnit || floatingControl.style.display === 'none') return;
+  const pos = new THREE.Vector3();
+  activePopupUnit.getWorldPosition(pos);
+  pos.y += 1.35; // Position right above the 3D box/label
+  pos.project(camera);
 
-$('inputPower').addEventListener('change', () => {
-  let v = Number($('inputPower').value);
-  if (!Number.isFinite(v)) v = -20;
-  $('inputPower').value = Math.max(-40, Math.min(0, v));
-  $('inRead').textContent = Number($('inputPower').value).toFixed(1) + ' dBm';
-  if (signalSent && edfaOn) calculateEDFA();
-  else if (signalSent) $('outRead').textContent = Number($('inputPower').value).toFixed(1) + ' dBm';
-});
+  const x = (pos.x * 0.5 + 0.5) * innerWidth;
+  const y = (-pos.y * 0.5 + 0.5) * innerHeight;
 
+  // Keep within screen bounds
+  const clampedX = Math.max(130, Math.min(innerWidth - 130, x));
+  const clampedY = Math.max(190, Math.min(innerHeight - 20, y));
+
+  floatingControl.style.left = clampedX + 'px';
+  floatingControl.style.top = clampedY + 'px';
+}
+
+// Side Panel Event Listeners
+$('pumpPower').addEventListener('input', () => setPumpPowerValue($('pumpPower').value));
+$('inputPower').addEventListener('change', () => setInputPowerValue($('inputPower').value));
 $('sendSignal').onclick = () => toggleInputSignal();
 $('edfaToggle').onclick = () => toggleEDFA();
-$('reset').onclick = () => toggleInputSignal(false);
+$('reset').onclick = () => {
+  toggleInputSignal(false);
+  closeFloatingControl();
+};
 
 // --- 3D RAYCASTING FOR DIRECT CLICKS & HOVER ---
 const raycaster = new THREE.Raycaster();
@@ -429,11 +599,11 @@ renderer.domElement.addEventListener('pointermove', (e) => {
     tooltip.style.left = (e.clientX + 14) + 'px';
     tooltip.style.top = (e.clientY + 14) + 'px';
     if (type === 'input') {
-      tooltip.textContent = signalSent ? 'Click to STOP Input Signal' : 'Click to SEND Input Signal';
+      tooltip.textContent = 'Click to Control Input Signal (ON/OFF & Power)';
     } else if (type === 'edfa') {
-      tooltip.textContent = !signalSent ? 'EDFA (Send Input Signal first)' : (edfaOn ? 'Click to Turn EDFA OFF' : 'Click to Turn EDFA ON');
+      tooltip.textContent = 'Click to Control EDFA (ON/OFF & Pump Power)';
     } else if (type === 'output') {
-      tooltip.textContent = 'Click to Inspect Output Reading';
+      tooltip.textContent = 'Click to View Output Meter';
     }
   } else {
     if (hoveredUnit) {
@@ -465,13 +635,12 @@ renderer.domElement.addEventListener('pointerup', (e) => {
     targetBox.scale.set(0.94, 0.94, 0.94);
     setTimeout(() => targetBox.scale.set(1, 1, 1), 130);
 
-    if (type === 'input') {
-      toggleInputSignal();
-    } else if (type === 'edfa') {
-      toggleEDFA();
-    } else if (type === 'output') {
-      inspectOutput();
-    }
+    // Open the floating 3D control card right above the clicked unit
+    openFloatingControl(type, targetBox);
+    tooltip.style.display = 'none';
+  } else {
+    // Clicking empty space closes the floating control card
+    closeFloatingControl();
   }
 });
 
@@ -480,6 +649,7 @@ function animate() {
   const dt = Math.min(clock.getDelta(), .05);
   updateWaveVisuals(dt);
   controls.update();
+  updateFloatingPosition();
   renderer.render(scene, camera);
 }
 animate();
