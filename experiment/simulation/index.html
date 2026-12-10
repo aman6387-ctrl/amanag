@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EDFA Interactive 3D Virtual Lab - Floating 3D Controls</title>
+<title>EDFA Interactive 3D Virtual Lab - Clear Amplification Wave</title>
 <style>
 :root{--bg:#07111f;--panel:#101e30;--line:#28415d;--cyan:#4de4ff;--green:#55e6a5;--amber:#ffbf69;--text:#eaf4ff;--muted:#9db2c9}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Arial,sans-serif;overflow:hidden}
@@ -88,7 +88,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
  <h2>EXPERIMENT CONTROL</h2>
  <h3>01 / INPUT SIGNAL</h3>
  <label for="inputPower">Input signal power (dBm)</label>
- <input id="inputPower" type="number" min="-40" max="0" step="1" value="-20">
+ <input id="inputPower" type="number" min="-40" max="-1" step="1" value="-20">
  <label for="wavelength">Signal wavelength (nm)</label>
  <select id="wavelength"><option value="1550">1550 nm (C-band)</option><option value="1530">1530 nm</option><option value="1560">1560 nm</option></select>
  <button id="sendSignal">SEND INPUT SIGNAL</button>
@@ -105,10 +105,10 @@ button:disabled{opacity:.4;cursor:not-allowed}
   <div class="metric"><small>Signal status</small><b id="signalRead" style="font-size:13px">OFF</b></div>
  </div>
  <div class="readout" id="message">Click directly on Input, EDFA, or Output in the 3D scene to open their floating controls!</div>
- <p class="note">Tip: Click any 3D box in the scene to toggle ON/OFF and adjust signal or pump power right there.</p>
+ <p class="note">Tip: Output power stays negative (&lt; 0 dBm). Notice the small cyan wave before EDFA vs large green wave after EDFA when ON.</p>
 </aside>
 <div id="hint">Click 3D Units for Controls • Drag to orbit • Scroll to zoom</div>
-<div class="legend"><span>● Cyan</span> optical wave &nbsp; <span style="color:#ffbf69">● Amber</span> pump light</div>
+<div class="legend"><span>● Cyan</span> unamplified input &nbsp; <span style="color:#55e6a5">● Green</span> amplified output &nbsp; <span style="color:#ffbf69">● Amber</span> pump</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -264,64 +264,134 @@ const interactiveObjects = [
   output, meterFace, tagOutput
 ];
 
+// Translucent Fiber Tubes (so the wave inside is clearly visible!)
 function tube(points, color, r = .055) {
   const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)));
   const mesh = new THREE.Mesh(
-    new THREE.TubeGeometry(curve, 80, r, 10, false),
-    new THREE.MeshStandardMaterial({color, emissive: color, emissiveIntensity: .35, metalness: .25, roughness: .25})
+    new THREE.TubeGeometry(curve, 80, r, 12, false),
+    new THREE.MeshStandardMaterial({
+      color,
+      emissive: color,
+      emissiveIntensity: .25,
+      metalness: .1,
+      roughness: .2,
+      transparent: true,
+      opacity: 0.35
+    })
   );
   scene.add(mesh);
   return mesh;
 }
 
-tube([[-3.55, 1.5, 0], [-2.45, 1.5, 0], [-1.05, 1.5, 0]], 0x27bce8);
-tube([[1.05, 1.5, 0], [2.45, 1.5, 0], [3.55, 1.5, 0]], 0x27bce8);
+// Input Fiber (-3.55 to -0.68) and Output Fiber (0.68 to 3.55)
+tube([[-3.55, 1.5, 0], [-2.1, 1.5, 0], [-0.68, 1.5, 0]], 0x27bce8);
+tube([[0.68, 1.5, 0], [2.1, 1.5, 0], [3.55, 1.5, 0]], 0x27bce8);
 
 let signalSent = false, edfaOn = false, computed = null, clock = new THREE.Clock();
 let signalPhase = 0;
 let activePopupType = null;
 let activePopupUnit = null;
 
-const signalCount = 260;
-const signalPositions = new Float32Array(signalCount * 3);
-const signalGeometry = new THREE.BufferGeometry();
-signalGeometry.setAttribute('position', new THREE.BufferAttribute(signalPositions, 3));
+// --- SPLIT WAVE VISUALIZATION (BEFORE EDFA vs AFTER EDFA) ---
+// 1) Pre-EDFA Wave: From Input Unit (-3.55) into EDFA (-0.68) -> Always unamplified Cyan!
+const preCount = 140;
+const prePositions = new Float32Array(preCount * 3);
+const preGeometry = new THREE.BufferGeometry();
+preGeometry.setAttribute('position', new THREE.BufferAttribute(prePositions, 3));
+const preWave = new THREE.Line(preGeometry, new THREE.LineBasicMaterial({color: 0x42e8ff, transparent: true, opacity: 1}));
+scene.add(preWave);
 
-const signalWave = new THREE.Line(signalGeometry, new THREE.LineBasicMaterial({color: 0x42e8ff, transparent: true, opacity: .98}));
-scene.add(signalWave);
+// 2) Post-EDFA Wave: From EDFA (+0.68) into Output Unit (+3.55) -> Amplified Green when EDFA ON, or identical small Cyan when EDFA OFF!
+const postCount = 140;
+const postPositions = new Float32Array(postCount * 3);
+const postGeometry = new THREE.BufferGeometry();
+postGeometry.setAttribute('position', new THREE.BufferAttribute(postPositions, 3));
+const postWave = new THREE.Line(postGeometry, new THREE.LineBasicMaterial({color: 0x42e8ff, transparent: true, opacity: 1}));
+scene.add(postWave);
 
-const signalGlow = new THREE.Line(signalGeometry, new THREE.LineBasicMaterial({color: 0x168dff, transparent: true, opacity: .22}));
-signalGlow.scale.set(1, 1.8, 1);
-scene.add(signalGlow);
+// Subtle glow duplicate for post-EDFA amplified signal
+const postGlow = new THREE.Line(postGeometry, new THREE.LineBasicMaterial({color: 0x55e6a5, transparent: true, opacity: 0.35}));
+postGlow.position.z = 0.01;
+scene.add(postGlow);
 
 const $ = id => document.getElementById(id);
 
 function updateWaveVisuals(dt) {
-  signalPhase += dt * 2.2;
-  const arr = signalWave.geometry.attributes.position.array;
+  signalPhase += dt * 3.0;
   const pin = Number($('inputPower').value);
-  // Scale wave height visibly based on input signal power (-40 dBm -> 0.04, 0 dBm -> 0.16)
-  const powerNorm = (pin + 40) / 40; 
-  const baseAmp = 0.04 + powerNorm * 0.12;
-  const gainRatio = (edfaOn && computed) ? (1 + computed.gain / 25) : 1;
+  const pumpMw = Number($('pumpPower').value);
 
-  for (let i = 0; i < signalCount; i++) {
-    const t = i / (signalCount - 1), x = -3.55 + 7.10 * t;
-    const center = ((signalPhase * .16) % 1);
-    const distance = Math.abs(t - center);
-    const envelope = Math.exp(-Math.pow(distance / .115, 2));
-    const amplified = edfaOn && t > .52;
-    const amp = (amplified ? Math.min(0.32, baseAmp * gainRatio) : baseAmp) * envelope;
-    arr[i * 3] = x;
-    arr[i * 3 + 1] = 1.5 + Math.sin(t * 170 - signalPhase * 18) * amp;
-    arr[i * 3 + 2] = 0;
+  // Input amplitude is deliberately compact so amplification contrast is dramatic & clear
+  // -40 dBm -> 0.045, -1 dBm -> 0.11
+  const powerNorm = (pin + 40) / 39;
+  const inputAmp = 0.045 + powerNorm * 0.065;
+
+  // When EDFA is ON, calculate clear visual amplification factor based on gain & pump power
+  let outputAmp = inputAmp;
+  if (edfaOn) {
+    const gainVal = computed ? computed.gain : 0;
+    const pumpFactor = pumpMw / 200; // 0 to 1
+    // Boost amplitude visibly (up to 3.4x input height, capped cleanly at 0.36)
+    const boostMultiplier = 1.45 + (gainVal / 24) * 1.4 + pumpFactor * 0.6;
+    outputAmp = Math.min(0.36, Math.max(inputAmp * 1.5, inputAmp * boostMultiplier));
   }
-  signalWave.geometry.attributes.position.needsUpdate = true;
-  signalGlow.geometry.attributes.position.needsUpdate = true;
-  signalWave.visible = signalSent;
-  signalGlow.visible = signalSent;
-  signalWave.material.color.setHex(edfaOn ? 0x75ffd0 : 0x42e8ff);
-  signalWave.material.opacity = signalSent ? 1 : 0;
+
+  // Continuous traveling sine wave along total path (-3.55 to +3.55 = 7.10 units)
+  const totalSpan = 7.10;
+  const spatialFreq = 16.0; // cycles across the bench
+
+  // Update Pre-EDFA segment: x from -3.55 to -0.68 (length 2.87)
+  const preArr = preWave.geometry.attributes.position.array;
+  for (let i = 0; i < preCount; i++) {
+    const u = i / (preCount - 1);
+    const x = -3.55 + u * 2.87;
+    const distFromStart = x - (-3.55);
+    const phase = (distFromStart / totalSpan) * Math.PI * 2 * spatialFreq - signalPhase * 6.5;
+    
+    // Smooth taper at connectors so wave enters/exits boxes cleanly
+    const edgeTaper = Math.sin(u * Math.PI);
+    const envelope = 0.35 + 0.65 * Math.pow(edgeTaper, 0.35);
+
+    preArr[i * 3] = x;
+    preArr[i * 3 + 1] = 1.5 + Math.sin(phase) * inputAmp * envelope;
+    preArr[i * 3 + 2] = 0.02; // Slightly in front of tube center for crisp visibility
+  }
+  preWave.geometry.attributes.position.needsUpdate = true;
+
+  // Update Post-EDFA segment: x from +0.68 to +3.55 (length 2.87)
+  const postArr = postWave.geometry.attributes.position.array;
+  for (let i = 0; i < postCount; i++) {
+    const u = i / (postCount - 1);
+    const x = 0.68 + u * 2.87;
+    const distFromStart = x - (-3.55);
+    const phase = (distFromStart / totalSpan) * Math.PI * 2 * spatialFreq - signalPhase * 6.5;
+
+    // Smooth ramp-up right as signal exits the EDFA amplifier
+    const rampIn = Math.min(1, u * 6);
+    const rampOut = Math.min(1, (1 - u) * 8);
+    const envelope = 0.3 + 0.7 * (rampIn * rampOut);
+
+    postArr[i * 3] = x;
+    postArr[i * 3 + 1] = 1.5 + Math.sin(phase) * outputAmp * envelope;
+    postArr[i * 3 + 2] = 0.02;
+  }
+  postWave.geometry.attributes.position.needsUpdate = true;
+  postGlow.geometry.attributes.position.needsUpdate = true;
+
+  // Visibility & Color States
+  preWave.visible = signalSent;
+  postWave.visible = signalSent;
+  postGlow.visible = signalSent && edfaOn;
+
+  // Pre-EDFA is ALWAYS cyan (unamplified)
+  preWave.material.color.setHex(0x42e8ff);
+
+  // Post-EDFA is bright green when EDFA is ON, and identical cyan when EDFA is OFF
+  if (edfaOn) {
+    postWave.material.color.setHex(0x55e6a5);
+  } else {
+    postWave.material.color.setHex(0x42e8ff);
+  }
 }
 
 function updateDisplays() {
@@ -329,8 +399,8 @@ function updateDisplays() {
   edfaFace.material.emissive.setHex(edfaOn ? 0x064a2d : 0);
   meterFace.material.emissive.setHex(computed ? 0x064a2d : 0);
   const pumpNorm = Number($('pumpPower').value) / 200;
-  coilMat.emissive.setHex(edfaOn ? 0x9a6415 : 0x6b3d08);
-  coilMat.emissiveIntensity = edfaOn ? (0.3 + pumpNorm * 0.8) : 0.22;
+  coilMat.emissive.setHex(edfaOn ? 0xd98218 : 0x6b3d08);
+  coilMat.emissiveIntensity = edfaOn ? (0.45 + pumpNorm * 0.9) : 0.22;
 }
 
 function setMessage(t) {
@@ -338,19 +408,31 @@ function setMessage(t) {
 }
 
 function calculateEDFA() {
-  const pin = Number($('inputPower').value);
+  const pin = Math.min(-1, Number($('inputPower').value));
   const pumpMw = Number($('pumpPower').value);
-  const gain = Math.max(0, Math.min(28, 28 * (1 - Math.exp(-pumpMw / 65))));
-  const saturation = Math.max(0, 1 - Math.max(0, pin + gain - 3) / 18);
-  const actualGain = gain * saturation;
-  const pout = pin + actualGain;
+  
+  const rawGain = Math.max(0, 24 * (1 - Math.exp(-pumpMw / 70)));
+  const maxNegativeOutput = -0.2;
+  const maxAllowedGain = Math.max(0, maxNegativeOutput - pin);
+  
+  let actualGain = 0;
+  if (maxAllowedGain > 0 && rawGain > 0) {
+    actualGain = maxAllowedGain * (1 - Math.exp(-rawGain / maxAllowedGain));
+  }
+  
+  let pout = pin + actualGain;
+  if (pout > -0.1) {
+    pout = -0.1;
+    actualGain = Math.max(0, pout - pin);
+  }
+
   computed = { pin, pout, gain: actualGain };
   $('outRead').textContent = pout.toFixed(1) + ' dBm';
   $('gainRead').textContent = actualGain.toFixed(1) + ' dB';
 }
 
 function setInputPowerValue(val) {
-  const clamped = Math.max(-40, Math.min(0, Number(val)));
+  const clamped = Math.max(-40, Math.min(-1, Number(val)));
   $('inputPower').value = clamped;
   $('inRead').textContent = clamped.toFixed(1) + ' dBm';
   if (signalSent && edfaOn) {
@@ -358,7 +440,7 @@ function setInputPowerValue(val) {
     setMessage(`Input power: ${clamped.toFixed(1)} dBm → Output: ${computed.pout.toFixed(1)} dBm.`);
   } else if (signalSent) {
     $('outRead').textContent = clamped.toFixed(1) + ' dBm';
-    setMessage(`Input power adjusted to ${clamped.toFixed(1)} dBm.`);
+    setMessage(`Input power adjusted to ${clamped.toFixed(1)} dBm (EDFA OFF: same amplitude before & after).`);
   }
   if (activePopupType === 'input') renderFloatingControl('input');
 }
@@ -370,7 +452,7 @@ function setPumpPowerValue(val) {
   if (signalSent && edfaOn) {
     calculateEDFA();
     updateDisplays();
-    setMessage(`Pump power: ${clamped} mW → EDFA Gain: ${computed.gain.toFixed(1)} dB.`);
+    setMessage(`Pump power: ${clamped} mW → Output: ${computed.pout.toFixed(1)} dBm (Gain: ${computed.gain.toFixed(1)} dB).`);
   }
   if (activePopupType === 'edfa') renderFloatingControl('edfa');
 }
@@ -378,10 +460,10 @@ function setPumpPowerValue(val) {
 function toggleInputSignal(forceState = null) {
   const nextState = forceState !== null ? forceState : !signalSent;
   if (nextState) {
-    const pin = Number($('inputPower').value);
-    if (!Number.isFinite(pin) || pin < -40 || pin > 0) {
-      setMessage('Please enter an input power between −40 and 0 dBm.');
-      return;
+    let pin = Number($('inputPower').value);
+    if (!Number.isFinite(pin) || pin < -40 || pin > -1) {
+      pin = Math.max(-40, Math.min(-1, Number.isFinite(pin) ? pin : -20));
+      $('inputPower').value = pin;
     }
     signalSent = true;
     $('sendSignal').textContent = 'STOP INPUT SIGNAL';
@@ -398,9 +480,9 @@ function toggleInputSignal(forceState = null) {
       computed = null;
       $('outRead').textContent = pin.toFixed(1) + ' dBm';
       $('gainRead').textContent = '0.0 dB';
-      $('signalRead').textContent = 'INPUT SENT';
+      $('signalRead').textContent = 'UNAMPLIFIED';
       $('status').textContent = 'SYSTEM: INPUT ACTIVE';
-      setMessage('Input optical wave is active. Adjust power or click EDFA to amplify.');
+      setMessage('EDFA is OFF: Signal passes through with the exact same amplitude before and after EDFA.');
     }
   } else {
     signalSent = false;
@@ -436,7 +518,7 @@ function toggleEDFA() {
     $('edfaToggle').textContent = 'TURN EDFA OFF';
     $('edfaToggle').className = 'secondary';
     $('status').textContent = 'SYSTEM: AMPLIFYING';
-    setMessage('EDFA is ON. Signal amplified with ' + computed.gain.toFixed(1) + ' dB gain.');
+    setMessage('EDFA ON: Small wave enters EDFA and exits amplified (Gain: +' + computed.gain.toFixed(1) + ' dB).');
   } else {
     computed = null;
     $('outRead').textContent = pin.toFixed(1) + ' dBm';
@@ -444,8 +526,8 @@ function toggleEDFA() {
     $('edfaToggle').textContent = 'TURN EDFA ON';
     $('edfaToggle').className = 'green';
     $('status').textContent = 'SYSTEM: INPUT ACTIVE';
-    $('signalRead').textContent = 'EDFA OFF';
-    setMessage('EDFA switched OFF. Signal passing without amplification.');
+    $('signalRead').textContent = 'UNAMPLIFIED';
+    setMessage('EDFA OFF: Signal passes unchanged without amplification.');
   }
   updateDisplays();
   if (activePopupType) renderFloatingControl(activePopupType);
@@ -482,7 +564,7 @@ function renderFloatingControl(type) {
       </div>
       <div class="fc-step-row">
         <button class="fc-step-btn" id="fcInMinus" title="Decrease (-1 dBm)">−</button>
-        <input type="range" class="fc-range" id="fcInSlider" min="-40" max="0" step="1" value="${pin}">
+        <input type="range" class="fc-range" id="fcInSlider" min="-40" max="-1" step="1" value="${pin}">
         <button class="fc-step-btn" id="fcInPlus" title="Increase (+1 dBm)">+</button>
       </div>
       <button class="fc-toggle-btn ${signalSent ? 'secondary' : ''}" id="fcInToggle">
@@ -539,13 +621,12 @@ function updateFloatingPosition() {
   if (!activePopupUnit || floatingControl.style.display === 'none') return;
   const pos = new THREE.Vector3();
   activePopupUnit.getWorldPosition(pos);
-  pos.y += 1.35; // Position right above the 3D box/label
+  pos.y += 1.35;
   pos.project(camera);
 
   const x = (pos.x * 0.5 + 0.5) * innerWidth;
   const y = (-pos.y * 0.5 + 0.5) * innerHeight;
 
-  // Keep within screen bounds
   const clampedX = Math.max(130, Math.min(innerWidth - 130, x));
   const clampedY = Math.max(190, Math.min(innerHeight - 20, y));
 
@@ -635,11 +716,9 @@ renderer.domElement.addEventListener('pointerup', (e) => {
     targetBox.scale.set(0.94, 0.94, 0.94);
     setTimeout(() => targetBox.scale.set(1, 1, 1), 130);
 
-    // Open the floating 3D control card right above the clicked unit
     openFloatingControl(type, targetBox);
     tooltip.style.display = 'none';
   } else {
-    // Clicking empty space closes the floating control card
     closeFloatingControl();
   }
 });
