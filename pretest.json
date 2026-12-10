@@ -1,0 +1,175 @@
+{
+  "version": 2.0,
+  "questions": [
+    {
+      "question": "What is the full form of EDFA?",
+      "answers": {
+        "a": "Electronic Data Fiber Amplifier",
+        "b": "Erbium-Doped Fiber Amplifier",
+        "c": "Energy Driven Fiber Amplifier",
+        "d": "Electrical Doppler Fiber Amplifier"
+      },
+      "explanations": {
+        "a": "This is not the correct expansion.",
+        "b": "EDFA stands for Erbium-Doped Fiber Amplifier.",
+        "c": "This is not the correct expansion.",
+        "d": "This is not the correct expansion."
+      },
+      "correctAnswer": "b",
+      "difficulty": "beginner"
+    },
+    {
+      "question": "EDFA works on which principle?",
+      "answers": {
+        "a": "Reflection",
+        "b": "Refraction",
+        "c": "Stimulated Emission",
+        "d": "Diffraction"
+      },
+      "explanations": {
+        "a": "Reflection is not the amplification principle.",
+        "b": "Refraction changes the direction of light.",
+        "c": "EDFA works on stimulated emission.",
+        "d": "Diffraction is not the amplification principle."
+      },
+      "correctAnswer": "c",
+      "difficulty": "beginner"
+    },
+    {
+      "question": "Which element is doped in the fiber of EDFA?",
+      "answers": {
+        "a": "Copper",
+        "b": "Iron",
+        "c": "Erbium",
+        "d": "Aluminium"
+      },
+      "explanations": {
+        "a": "Copper is not used as the active dopant.",
+        "b": "Iron is not the active dopant.",
+        "c": "Erbium ions provide optical amplification.",
+        "d": "Aluminium is not the active dopant."
+      },
+      "correctAnswer": "c",
+      "difficulty": "beginner"
+    },
+    {
+      "question": "What is the function of the pump laser?",
+      "answers": {
+        "a": "To provide energy to erbium ions",
+        "b": "To convert light into sound",
+        "c": "To reduce fiber length",
+        "d": "To store data"
+      },
+      "explanations": {
+        "a": "The pump laser supplies energy to erbium ions.",
+        "b": "It does not convert light into sound.",
+        "c": "It does not change fiber length.",
+        "d": "It does not store data."
+      },
+      "correctAnswer": "a",
+      "difficulty": "beginner"
+    },
+    {
+      "question": "Which wavelength is commonly used for EDFA signal amplification?",
+      "answers": {
+        "a": "450 nm",
+        "b": "850 nm",
+        "c": "1550 nm",
+        "d": "2500 nm"
+      },
+      "explanations": {
+        "a": "450 nm is not the typical EDFA communication band.",
+        "b": "850 nm is not the typical EDFA operating band.",
+        "c": "EDFA commonly amplifies signals around 1550 nm.",
+        "d": "2500 nm is not the typical EDFA operating band."
+      },
+      "correctAnswer": "c",
+      "difficulty": "beginner"
+    },
+    {
+      "question": "Which wavelengths are commonly used for pumping an EDFA?",
+      "answers": {
+        "a": "980 nm and 1480 nm",
+        "b": "400 nm and 500 nm",
+        "c": "600 nm and 700 nm",
+        "d": "2000 nm and 2500 nm"
+      },
+      "explanations": {
+        "a": "980 nm and 1480 nm are commonly used pump wavelengths.",
+        "b": "These are not standard EDFA pump wavelengths.",
+        "c": "These are not standard EDFA pump wavelengths.",
+        "d": "These are not standard EDFA pump wavelengths."
+      },
+      "correctAnswer": "a",
+      "difficulty": "beginner"
+    },
+    {
+      "question": "What is the main purpose of an optical amplifier?",
+      "answers": {
+        "a": "To decrease signal power",
+        "b": "To increase optical signal power",
+        "c": "To convert light into heat",
+        "d": "To block optical signals"
+      },
+      "explanations": {
+        "a": "An optical amplifier is used to increase signal power.",
+        "b": "Its main purpose is to amplify optical signals.",
+        "c": "This is not its main purpose.",
+        "d": "An optical amplifier does not block the signal."
+      },
+      "correctAnswer": "b",
+      "difficulty": "beginner"
+    },
+    {
+      "question": "What is the role of erbium ions in EDFA?",
+      "answers": {
+        "a": "They absorb and emit optical energy",
+        "b": "They convert light into electrical energy",
+        "c": "They cool the optical fiber",
+        "d": "They stop signal transmission"
+      },
+      "explanations": {
+        "a": "Erbium ions enable optical amplification through stimulated emission.",
+        "b": "They do not perform this conversion.",
+        "c": "They do not cool the fiber.",
+        "d": "They help amplify the optical signal."
+      },
+      "correctAnswer": "a",
+      "difficulty": "beginner"
+    },
+    {
+      "question": "What does optical gain represent?",
+      "answers": {
+        "a": "Decrease in input power",
+        "b": "Increase in signal power",
+        "c": "Length of optical fiber",
+        "d": "Speed of light"
+      },
+      "explanations": {
+        "a": "Gain represents amplification, not simply input power reduction.",
+        "b": "Optical gain represents the amplification of signal power.",
+        "c": "Gain is not the length of fiber.",
+        "d": "Gain is not the speed of light."
+      },
+      "correctAnswer": "b",
+      "difficulty": "beginner"
+    },
+    {
+      "question": "Which of the following is a major application of EDFA?",
+      "answers": {
+        "a": "Optical fiber communication",
+        "b": "Water purification",
+        "c": "Electric motor control",
+        "d": "Sound recording"
+      },
+      "explanations": {
+        "a": "EDFA is widely used in optical fiber communication systems.",
+        "b": "EDFA is not used for water purification.",
+        "c": "It is not primarily used for motor control.",
+        "d": "It is not used for sound recording."
+      },
+      "correctAnswer": "a",
+      "difficulty": "beginner"
+    }
+  ]
+}

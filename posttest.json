@@ -1,0 +1,175 @@
+{
+  "version": 2.0,
+  "questions": [
+    {
+      "question": "What is the main function of an Erbium-Doped Fiber Amplifier (EDFA)?",
+      "answers": {
+        "a": "To convert optical signals into electrical signals",
+        "b": "To amplify optical signals directly",
+        "c": "To generate digital signals",
+        "d": "To reduce optical frequency"
+      },
+      "explanations": {
+        "a": "EDFA amplifies optical signals without electrical conversion.",
+        "b": "Correct. EDFA increases the power of optical signals directly.",
+        "c": "EDFA does not generate digital signals.",
+        "d": "EDFA is not used to reduce optical frequency."
+      },
+      "correctAnswer": "b",
+      "difficulty": "intermediate"
+    },
+    {
+      "question": "Which physical process is responsible for amplification in EDFA?",
+      "answers": {
+        "a": "Absorption only",
+        "b": "Reflection",
+        "c": "Stimulated emission",
+        "d": "Diffraction"
+      },
+      "explanations": {
+        "a": "Absorption alone does not produce amplification.",
+        "b": "Reflection is not the amplification mechanism.",
+        "c": "Correct. Stimulated emission produces additional photons matching the signal.",
+        "d": "Diffraction is not responsible for EDFA amplification."
+      },
+      "correctAnswer": "c",
+      "difficulty": "intermediate"
+    },
+    {
+      "question": "Which material is commonly used as the host glass in an EDFA?",
+      "answers": {
+        "a": "Silica glass",
+        "b": "Copper",
+        "c": "Aluminium",
+        "d": "Iron"
+      },
+      "explanations": {
+        "a": "Correct. Erbium ions are commonly doped into silica-based optical fiber.",
+        "b": "Copper is not the usual host material.",
+        "c": "Aluminium is not the host glass of an EDFA.",
+        "d": "Iron is not the usual host material."
+      },
+      "correctAnswer": "a",
+      "difficulty": "intermediate"
+    },
+    {
+      "question": "What is the role of the optical isolator in an EDFA system?",
+      "answers": {
+        "a": "To increase pump wavelength",
+        "b": "To prevent unwanted reflected light",
+        "c": "To convert light into sound",
+        "d": "To decrease fiber length"
+      },
+      "explanations": {
+        "a": "An isolator does not change pump wavelength.",
+        "b": "Correct. It prevents backward-propagating reflected light from affecting the amplifier.",
+        "c": "An isolator does not convert light into sound.",
+        "d": "An isolator does not change fiber length."
+      },
+      "correctAnswer": "b",
+      "difficulty": "intermediate"
+    },
+    {
+      "question": "Which wavelength region is commonly amplified by an EDFA?",
+      "answers": {
+        "a": "Visible region",
+        "b": "Ultraviolet region",
+        "c": "Around 1550 nm",
+        "d": "Around 400 nm"
+      },
+      "explanations": {
+        "a": "EDFA is not primarily designed for visible light.",
+        "b": "EDFA does not amplify ultraviolet signals.",
+        "c": "Correct. EDFA is widely used in the C-band near 1550 nm.",
+        "d": "400 nm is in the visible region, not the typical EDFA operating band."
+      },
+      "correctAnswer": "c",
+      "difficulty": "intermediate"
+    },
+    {
+      "question": "What happens when the pump power supplied to an EDFA is increased?",
+      "answers": {
+        "a": "The erbium ions receive more excitation energy",
+        "b": "The optical fiber disappears",
+        "c": "The signal wavelength becomes zero",
+        "d": "The amplifier stops working immediately"
+      },
+      "explanations": {
+        "a": "Correct. Increasing pump power can increase population inversion and gain, until saturation or other limits are reached.",
+        "b": "The optical fiber remains unchanged.",
+        "c": "Signal wavelength does not become zero.",
+        "d": "Increasing pump power does not automatically stop the amplifier."
+      },
+      "correctAnswer": "a",
+      "difficulty": "intermediate"
+    },
+    {
+      "question": "What does optical gain represent in an EDFA?",
+      "answers": {
+        "a": "Loss of optical power",
+        "b": "Increase in signal power",
+        "c": "Decrease in fiber length",
+        "d": "Change in signal direction"
+      },
+      "explanations": {
+        "a": "Gain represents amplification, not loss.",
+        "b": "Correct. Optical gain indicates how much the signal power increases.",
+        "c": "Gain does not represent fiber length.",
+        "d": "Gain does not represent signal direction."
+      },
+      "correctAnswer": "b",
+      "difficulty": "intermediate"
+    },
+    {
+      "question": "Which equation is used to calculate optical gain in decibels?",
+      "answers": {
+        "a": "G = Pout + Pin",
+        "b": "G = Pout - Pin",
+        "c": "G(dB) = 10 log10(Pout/Pin)",
+        "d": "G = Pin/Pout"
+      },
+      "explanations": {
+        "a": "Gain is not calculated by adding input and output power.",
+        "b": "This is not the decibel gain formula.",
+        "c": "Correct. Gain in dB is ten times the base-10 logarithm of output-to-input power ratio.",
+        "d": "This is the inverse power ratio, not the standard gain formula."
+      },
+      "correctAnswer": "c",
+      "difficulty": "intermediate"
+    },
+    {
+      "question": "What is meant by population inversion in an EDFA?",
+      "answers": {
+        "a": "More erbium ions are in the higher energy state than the lower energy state",
+        "b": "All ions are removed from the fiber",
+        "c": "The fiber has no optical signal",
+        "d": "The pump laser is switched off"
+      },
+      "explanations": {
+        "a": "Correct. Population inversion is the condition needed for optical amplification by stimulated emission.",
+        "b": "Erbium ions remain in the doped fiber.",
+        "c": "Population inversion does not mean the signal is absent.",
+        "d": "Pump energy is used to establish population inversion."
+      },
+      "correctAnswer": "a",
+      "difficulty": "intermediate"
+    },
+    {
+      "question": "Which is a major advantage of EDFA in optical communication systems?",
+      "answers": {
+        "a": "It requires conversion of every optical signal into electrical form",
+        "b": "It can amplify optical signals without optical-electrical-optical conversion",
+        "c": "It works only with copper cables",
+        "d": "It removes the need for optical fibers"
+      },
+      "explanations": {
+        "a": "EDFA does not require optical-electrical-optical conversion for amplification.",
+        "b": "Correct. It directly amplifies optical signals, making long-distance communication more efficient.",
+        "c": "EDFA is used with optical fiber, not copper cables.",
+        "d": "EDFA is used within optical fiber communication systems."
+      },
+      "correctAnswer": "b",
+      "difficulty": "intermediate"
+    }
+  ]
+}
