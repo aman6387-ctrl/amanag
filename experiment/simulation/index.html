@@ -1,33 +1,469 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>EDFA Performance Analysis - Virtual Lab</title>
-  <link rel="stylesheet" href="./css/main.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EDFA Interactive 3D Virtual Lab - Direct 3D Click</title>
+<style>
+:root{--bg:#07111f;--panel:#101e30;--line:#28415d;--cyan:#4de4ff;--green:#55e6a5;--amber:#ffbf69;--text:#eaf4ff;--muted:#9db2c9}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Arial,sans-serif;overflow:hidden}
+#scene{position:fixed;inset:0}
+.topbar{position:fixed;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:2}
+.brand{background:#0a192bdc;border:1px solid var(--line);padding:10px 14px;border-radius:12px;backdrop-filter:blur(8px)}
+.brand strong{display:block;letter-spacing:1.5px;font-size:13px}.brand small{color:var(--muted)}
+.status{padding:8px 12px;border-radius:20px;background:#142b3b;border:1px solid #2c566a;color:var(--amber);font-weight:bold}
+.panel{position:fixed;z-index:3;top:86px;left:16px;width:300px;max-height:calc(100vh - 108px);overflow:auto;background:#0b1928ed;border:1px solid var(--line);border-radius:16px;padding:16px;backdrop-filter:blur(12px);box-shadow:0 16px 45px #0008}
+h2{font-size:15px;margin:0 0 12px;color:var(--cyan);letter-spacing:1px}h3{font-size:12px;color:#b8d0e8;margin:16px 0 8px;text-transform:uppercase;letter-spacing:1px}
+label{display:block;color:var(--muted);font-size:12px;margin:10px 0 5px}input,select{width:100%;background:#071321;color:white;border:1px solid #35516e;border-radius:8px;padding:10px;font-size:14px;outline:none}
+input:focus,select:focus{border-color:var(--cyan)}
+button{border:0;border-radius:9px;padding:11px 12px;font-weight:bold;cursor:pointer;color:#06121d;background:var(--cyan);width:100%;margin-top:9px}
+button.secondary{background:#1d3850;color:#e7f4ff;border:1px solid #365a78}button.green{background:var(--green)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.note{font-size:11px;color:var(--muted);margin-top:8px}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+.metric{background:#10263a;border:1px solid #24445e;border-radius:10px;padding:10px}
+.metric small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase}.metric b{font-size:18px;color:white}
+.readout{margin-top:10px;padding:10px;border-radius:9px;background:#102b2b;border:1px solid #28615a;color:#bfffe3;min-height:42px}
+.legend{position:fixed;right:16px;bottom:16px;z-index:2;background:#0a192bdc;border:1px solid var(--line);border-radius:12px;padding:10px 13px;color:var(--muted);font-size:11px}
+.legend span{color:var(--cyan)}#hint{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2;background:#0a192bdc;border:1px solid var(--line);border-radius:10px;padding:9px 13px;color:#c9d9e9;font-size:11px;white-space:nowrap}
+#tooltip{position:fixed;pointer-events:none;z-index:10;background:rgba(7,19,33,0.92);border:1px solid var(--cyan);color:#fff;padding:6px 10px;border-radius:6px;font-size:12px;display:none;box-shadow:0 4px 12px rgba(0,0,0,0.5)}
+@media(max-width:700px){.panel{top:75px;left:10px;width:260px;max-height:calc(100vh - 145px);padding:12px}.topbar{left:10px;right:10px}.brand{padding:8px}.brand strong{font-size:11px}.legend{display:none}#hint{left:auto;right:10px;transform:none;bottom:10px;white-space:normal;max-width:calc(100% - 290px)}}
+</style>
 </head>
 <body>
-  <div id="guide">
-    <b>OPTICAL COMMUNICATIONS VIRTUAL LAB</b><br>
-    Move: W A S D / Arrow keys<br>
-    Look: click + drag<br>
-    VR: compatible WebXR headset required
-  </div>
+<div id="scene"></div>
+<div id="tooltip"></div>
+<div class="topbar">
+ <div class="brand"><strong>OPTICAL COMMUNICATIONS VIRTUAL LAB</strong><small>EDFA • Interactive 3D Experiment • Direct 3D Control</small></div>
+ <div class="status" id="status">SYSTEM: STANDBY</div>
+</div>
+<aside class="panel">
+ <h2>EXPERIMENT CONTROL</h2>
+ <h3>01 / INPUT SIGNAL</h3>
+ <label for="inputPower">Input signal power (dBm)</label>
+ <input id="inputPower" type="number" min="-40" max="0" step="1" value="-20">
+ <label for="wavelength">Signal wavelength (nm)</label>
+ <select id="wavelength"><option value="1550">1550 nm (C-band)</option><option value="1530">1530 nm</option><option value="1560">1560 nm</option></select>
+ <button id="sendSignal">SEND INPUT SIGNAL</button>
+ <h3>02 / EDFA CONTROL</h3>
+ <label for="pumpPower">Pump power: <b id="pumpLabel">80 mW</b></label>
+ <input id="pumpPower" type="range" min="0" max="200" step="5" value="80">
+ <button id="edfaToggle" class="green" disabled>TURN EDFA ON</button>
+ <button id="reset" class="secondary">RESET EXPERIMENT</button>
+ <h3>03 / OUTPUT SIGNAL</h3>
+ <div class="metrics">
+  <div class="metric"><small>Input power</small><b id="inRead">−20.0 dBm</b></div>
+  <div class="metric"><small>Output power</small><b id="outRead">— dBm</b></div>
+  <div class="metric"><small>EDFA gain</small><b id="gainRead">— dB</b></div>
+  <div class="metric"><small>Signal status</small><b id="signalRead" style="font-size:13px">OFF</b></div>
+ </div>
+ <div class="readout" id="message">Click on the 3D Input, EDFA, or Output units directly in the scene (or use buttons) to control.</div>
+ <p class="note">Tip: Click directly on the 3D boxes in the scene to toggle Input signal, EDFA amplifier, or inspect Output.</p>
+</aside>
+<div id="hint">Click 3D Units to Control • Drag to orbit • Scroll to zoom</div>
+<div class="legend"><span>● Cyan</span> optical wave &nbsp; <span style="color:#ffbf69">● Amber</span> pump light</div>
 
-  <div id="panel">
-    <b>EDFA PERFORMANCE MONITOR</b><hr>
-    <div id="readout"></div>
-    <button class="ctrl" onclick="changePump(-10)">Pump −10</button>
-    <button class="ctrl" onclick="changePump(10)">Pump +10</button><br>
-    <button class="ctrl" onclick="changeInput(-5)">Input −5 dB</button>
-    <button class="ctrl" onclick="changeInput(5)">Input +5 dB</button><br>
-    <button class="ctrl" onclick="resetLab()">Reset</button>
-  </div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(() => {
+const mount = document.getElementById('scene');
+const tooltip = document.getElementById('tooltip');
+const scene = new THREE.Scene(); 
+scene.background = new THREE.Color(0x07111f); 
+scene.fog = new THREE.Fog(0x07111f, 18, 42);
 
-  <button id="vr" onclick="enterVR()">ENTER VR</button>
-  <script src="./js/main.js"></script>
-</body>
-</html>
+const camera = new THREE.PerspectiveCamera(48, innerWidth / innerHeight, .1, 100);
+camera.position.set(10, 8, 13);
+
+const renderer = new THREE.WebGLRenderer({antialias: true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+mount.appendChild(renderer.domElement);
+
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 1.2, 0);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI * .48;
+controls.minDistance = 7;
+controls.maxDistance = 25;
+
+scene.add(new THREE.HemisphereLight(0x9dcfff, 0x172333, 1.15));
+const key = new THREE.DirectionalLight(0xffffff, 1.35);
+key.position.set(5, 10, 7);
+key.castShadow = true;
+scene.add(key);
+
+const fill = new THREE.PointLight(0x1b9fc4, 1.1, 20);
+fill.position.set(-5, 4, 2);
+scene.add(fill);
+
+function mat(color, metal = 0, rough = .55, emissive = 0) {
+  return new THREE.MeshStandardMaterial({
+    color,
+    metalness: metal,
+    roughness: rough,
+    emissive,
+    emissiveIntensity: emissive ? 0.55 : 0
+  });
+}
+
+function box(name, x, y, z, sx, sy, sz, material) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), material);
+  m.position.set(x, y, z);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  m.name = name;
+  scene.add(m);
+  return m;
+}
+
+function textSprite(txt, color = '#dff8ff') {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = 'rgba(5,17,30,.82)';
+  ctx.fillRect(0, 0, 512, 128);
+  ctx.strokeStyle = '#3c718e';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(2, 2, 508, 124);
+  ctx.fillStyle = color;
+  ctx.font = 'bold 42px Arial';
+  ctx.textAlign = 'center';
+  ctx.fillText(txt, 256, 82);
+  const tex = new THREE.CanvasTexture(c);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({map: tex, transparent: true}));
+  s.scale.set(3.2, .8, 1);
+  return s;
+}
+
+const floor = box('floor', 0, -.18, 0, 30, .25, 22, mat(0x142235, .25, .8));
+const grid = new THREE.GridHelper(30, 30, 0x29445c, 0x1a3045);
+grid.position.y = -.045;
+scene.add(grid);
+
+// Lab bench
+box('bench top', 0, .75, 0, 13, .25, 5, mat(0x26394b, .55, .32));
+for (const x of [-5.8, 5.8]) {
+  for (const z of [-1.8, 1.8]) {
+    box('bench leg', x, .28, z, .22, .85, .22, mat(0x526578, .75, .3));
+  }
+}
+
+// Interactive 3D Units
+function simpleUnit(name, x, color, unitType) {
+  const mesh = box(name, x, 1.48, 0, 1.35, .95, 1.05, mat(color, .5, .3));
+  mesh.userData = { interactive: true, type: unitType, baseColor: color };
+  return mesh;
+}
+
+const source = simpleUnit('Input signal', -4.25, 0x244c68, 'input');
+const edfaUnit = simpleUnit('EDFA amplifier', 0, 0x35516b, 'edfa');
+const output = simpleUnit('Output signal', 4.25, 0x354b5b, 'output');
+
+// Screens on units
+const sourceFace = box('Input display', -4.25, 1.5, .54, .88, .38, .04, mat(0x071c2d, .2, .2, 0x06334a));
+sourceFace.userData = { interactive: true, type: 'input', parentUnit: source };
+
+const edfaFace = box('EDFA display', 0, 1.5, .54, .88, .38, .04, mat(0x071b2c, .2, .2, 0x06334a));
+edfaFace.userData = { interactive: true, type: 'edfa', parentUnit: edfaUnit };
+
+const meterFace = box('Output display', 4.25, 1.5, .54, .88, .38, .04, mat(0x071c2d, .2, .2, 0x06334a));
+meterFace.userData = { interactive: true, type: 'output', parentUnit: output };
+
+const coilMat = new THREE.MeshStandardMaterial({
+  color: 0xd5a64d,
+  metalness: .35,
+  roughness: .28,
+  emissive: 0x6b3d08,
+  emissiveIntensity: .22
+});
+
+const coils = [];
+for (let i = 0; i < 3; i++) {
+  const c = new THREE.Mesh(new THREE.TorusGeometry(.48 + i * .13, .045, 12, 80), coilMat);
+  c.rotation.x = Math.PI / 2;
+  c.position.set(0, 1.55, 0);
+  c.castShadow = true;
+  c.userData = { interactive: true, type: 'edfa', parentUnit: edfaUnit };
+  scene.add(c);
+  coils.push(c);
+}
+
+// Clickable Floating Labels
+function addTag(txt, x, y, z, unitType, parentUnit) {
+  const sp = textSprite(txt);
+  sp.position.set(x, y, z);
+  sp.userData = { interactive: true, type: unitType, parentUnit: parentUnit };
+  scene.add(sp);
+  return sp;
+}
+
+const tagInput = addTag('INPUT SIGNAL', -4.25, 2.35, 0, 'input', source);
+const tagEdfa = addTag('EDFA', 0, 2.55, 0, 'edfa', edfaUnit);
+const tagOutput = addTag('OUTPUT SIGNAL', 4.25, 2.35, 0, 'output', output);
+
+const interactiveObjects = [
+  source, sourceFace, tagInput,
+  edfaUnit, edfaFace, tagEdfa, ...coils,
+  output, meterFace, tagOutput
+];
+
+function tube(points, color, r = .055) {
+  const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)));
+  const mesh = new THREE.Mesh(
+    new THREE.TubeGeometry(curve, 80, r, 10, false),
+    new THREE.MeshStandardMaterial({color, emissive: color, emissiveIntensity: .35, metalness: .25, roughness: .25})
+  );
+  scene.add(mesh);
+  return mesh;
+}
+
+tube([[-3.55, 1.5, 0], [-2.45, 1.5, 0], [-1.05, 1.5, 0]], 0x27bce8);
+tube([[1.05, 1.5, 0], [2.45, 1.5, 0], [3.55, 1.5, 0]], 0x27bce8);
+
+let signalSent = false, edfaOn = false, computed = null, clock = new THREE.Clock();
+let signalPhase = 0;
+const signalCount = 260;
+const signalPositions = new Float32Array(signalCount * 3);
+const signalGeometry = new THREE.BufferGeometry();
+signalGeometry.setAttribute('position', new THREE.BufferAttribute(signalPositions, 3));
+
+const signalWave = new THREE.Line(signalGeometry, new THREE.LineBasicMaterial({color: 0x42e8ff, transparent: true, opacity: .98}));
+scene.add(signalWave);
+
+const signalGlow = new THREE.Line(signalGeometry, new THREE.LineBasicMaterial({color: 0x168dff, transparent: true, opacity: .22}));
+signalGlow.scale.set(1, 1.8, 1);
+scene.add(signalGlow);
+
+function updateWaveVisuals(dt) {
+  signalPhase += dt * 2.2;
+  const arr = signalWave.geometry.attributes.position.array;
+  for (let i = 0; i < signalCount; i++) {
+    const t = i / (signalCount - 1), x = -3.55 + 7.10 * t;
+    const center = ((signalPhase * .16) % 1);
+    const distance = Math.abs(t - center);
+    const envelope = Math.exp(-Math.pow(distance / .115, 2));
+    const amplified = edfaOn && t > .52;
+    const amp = (amplified ? .19 : .105) * envelope;
+    arr[i * 3] = x;
+    arr[i * 3 + 1] = 1.5 + Math.sin(t * 170 - signalPhase * 18) * amp;
+    arr[i * 3 + 2] = 0;
+  }
+  signalWave.geometry.attributes.position.needsUpdate = true;
+  signalGlow.geometry.attributes.position.needsUpdate = true;
+  signalWave.visible = signalSent;
+  signalGlow.visible = signalSent;
+  signalWave.material.color.setHex(edfaOn ? 0x75ffd0 : 0x42e8ff);
+  signalWave.material.opacity = signalSent ? 1 : 0;
+}
+
+function updateDisplays() {
+  sourceFace.material.emissive.setHex(signalSent ? 0x063b50 : 0);
+  edfaFace.material.emissive.setHex(edfaOn ? 0x064a2d : 0);
+  meterFace.material.emissive.setHex(computed ? 0x064a2d : 0);
+  coilMat.emissive.setHex(edfaOn ? 0x9a6415 : 0x6b3d08);
+}
+
+function setMessage(t) {
+  document.getElementById('message').textContent = t;
+}
+
+const $ = id => document.getElementById(id);
+
+function calculateEDFA() {
+  const pin = Number($('inputPower').value);
+  const pumpMw = Number($('pumpPower').value);
+  const gain = Math.max(0, Math.min(28, 28 * (1 - Math.exp(-pumpMw / 65))));
+  const saturation = Math.max(0, 1 - Math.max(0, pin + gain - 3) / 18);
+  const actualGain = gain * saturation;
+  const pout = pin + actualGain;
+  computed = { pin, pout, gain: actualGain };
+  $('outRead').textContent = pout.toFixed(1) + ' dBm';
+  $('gainRead').textContent = actualGain.toFixed(1) + ' dB';
+}
+
+function toggleInputSignal(forceState = null) {
+  const nextState = forceState !== null ? forceState : !signalSent;
+  if (nextState) {
+    const pin = Number($('inputPower').value);
+    if (!Number.isFinite(pin) || pin < -40 || pin > 0) {
+      setMessage('Please enter an input power between −40 and 0 dBm.');
+      return;
+    }
+    signalSent = true;
+    $('sendSignal').textContent = 'STOP INPUT SIGNAL';
+    $('sendSignal').className = 'secondary';
+    $('edfaToggle').disabled = false;
+    $('inRead').textContent = pin.toFixed(1) + ' dBm';
+
+    if (edfaOn) {
+      calculateEDFA();
+      $('signalRead').textContent = 'AMPLIFIED';
+      $('status').textContent = 'SYSTEM: AMPLIFYING';
+      setMessage('Input Signal ON & EDFA Amplifying.');
+    } else {
+      computed = null;
+      $('outRead').textContent = pin.toFixed(1) + ' dBm';
+      $('gainRead').textContent = '0.0 dB';
+      $('signalRead').textContent = 'INPUT SENT';
+      $('status').textContent = 'SYSTEM: INPUT ACTIVE';
+      setMessage('Input optical wave is active. Click on the 3D EDFA unit to amplify.');
+    }
+  } else {
+    signalSent = false;
+    edfaOn = false;
+    computed = null;
+    $('sendSignal').textContent = 'SEND INPUT SIGNAL';
+    $('sendSignal').className = '';
+    $('edfaToggle').disabled = true;
+    $('edfaToggle').textContent = 'TURN EDFA ON';
+    $('edfaToggle').className = 'green';
+    $('outRead').textContent = '— dBm';
+    $('gainRead').textContent = '— dB';
+    $('signalRead').textContent = 'OFF';
+    $('status').textContent = 'SYSTEM: STANDBY';
+    setMessage('Input signal stopped. Click the 3D Input unit to start again.');
+  }
+  updateDisplays();
+}
+
+function toggleEDFA() {
+  if (!signalSent) {
+    setMessage('First click on the 3D INPUT SIGNAL box to send the optical signal!');
+    source.scale.set(1.12, 1.12, 1.12);
+    setTimeout(() => source.scale.set(1, 1, 1), 200);
+    return;
+  }
+  edfaOn = !edfaOn;
+  const pin = Number($('inputPower').value);
+  if (edfaOn) {
+    calculateEDFA();
+    $('signalRead').textContent = 'AMPLIFIED';
+    $('edfaToggle').textContent = 'TURN EDFA OFF';
+    $('edfaToggle').className = 'secondary';
+    $('status').textContent = 'SYSTEM: AMPLIFYING';
+    setMessage('EDFA is ON (Clicked in 3D). Signal amplified with ' + computed.gain.toFixed(1) + ' dB gain.');
+  } else {
+    computed = null;
+    $('outRead').textContent = pin.toFixed(1) + ' dBm';
+    $('gainRead').textContent = '0.0 dB';
+    $('edfaToggle').textContent = 'TURN EDFA ON';
+    $('edfaToggle').className = 'green';
+    $('status').textContent = 'SYSTEM: INPUT ACTIVE';
+    $('signalRead').textContent = 'EDFA OFF';
+    setMessage('EDFA switched OFF. Signal passing without amplification.');
+  }
+  updateDisplays();
+}
+
+function inspectOutput() {
+  const pin = Number($('inputPower').value);
+  const wl = $('wavelength').value;
+  if (!signalSent) {
+    setMessage('Output Meter: No signal detected (0 mW). Click INPUT SIGNAL first.');
+  } else if (edfaOn && computed) {
+    setMessage(`Output Meter (${wl}nm): Input ${pin.toFixed(1)} dBm → Gain +${computed.gain.toFixed(1)} dB → Output ${computed.pout.toFixed(1)} dBm.`);
+  } else {
+    setMessage(`Output Meter (${wl}nm): Unamplified signal received at ${pin.toFixed(1)} dBm (EDFA is OFF).`);
+  }
+}
+
+$('pumpPower').addEventListener('input', () => {
+  $('pumpLabel').textContent = $('pumpPower').value + ' mW';
+  if (signalSent && edfaOn) {
+    calculateEDFA();
+    setMessage('Pump power adjusted: Gain is now ' + computed.gain.toFixed(1) + ' dB.');
+  }
+});
+
+$('inputPower').addEventListener('change', () => {
+  let v = Number($('inputPower').value);
+  if (!Number.isFinite(v)) v = -20;
+  $('inputPower').value = Math.max(-40, Math.min(0, v));
+  $('inRead').textContent = Number($('inputPower').value).toFixed(1) + ' dBm';
+  if (signalSent && edfaOn) calculateEDFA();
+  else if (signalSent) $('outRead').textContent = Number($('inputPower').value).toFixed(1) + ' dBm';
+});
+
+$('sendSignal').onclick = () => toggleInputSignal();
+$('edfaToggle').onclick = () => toggleEDFA();
+$('reset').onclick = () => toggleInputSignal(false);
+
+// --- 3D RAYCASTING FOR DIRECT CLICKS & HOVER ---
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+let hoveredUnit = null;
+let pointerDownPos = { x: 0, y: 0 };
+
+function updatePointer(e) {
+  const rect = renderer.domElement.getBoundingClientRect();
+  pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+}
+
+renderer.domElement.addEventListener('pointermove', (e) => {
+  updatePointer(e);
+  raycaster.setFromCamera(pointer, camera);
+  const intersects = raycaster.intersectObjects(interactiveObjects);
+
+  if (intersects.length > 0) {
+    const obj = intersects[0].object;
+    const type = obj.userData.type;
+    const targetBox = obj.userData.parentUnit || obj;
+
+    if (hoveredUnit && hoveredUnit !== targetBox) {
+      hoveredUnit.material.emissive.setHex(0x000000);
+      hoveredUnit.scale.set(1, 1, 1);
+    }
+
+    hoveredUnit = targetBox;
+    hoveredUnit.material.emissive.setHex(0x1b4d6e);
+    hoveredUnit.material.emissiveIntensity = 0.6;
+    renderer.domElement.style.cursor = 'pointer';
+
+    tooltip.style.display = 'block';
+    tooltip.style.left = (e.clientX + 14) + 'px';
+    tooltip.style.top = (e.clientY + 14) + 'px';
+    if (type === 'input') {
+      tooltip.textContent = signalSent ? 'Click to STOP Input Signal' : 'Click to SEND Input Signal';
+    } else if (type === 'edfa') {
+      tooltip.textContent = !signalSent ? 'EDFA (Send Input Signal first)' : (edfaOn ? 'Click to Turn EDFA OFF' : 'Click to Turn EDFA ON');
+    } else if (type === 'output') {
+      tooltip.textContent = 'Click to Inspect Output Reading';
+    }
+  } else {
+    if (hoveredUnit) {
+      hoveredUnit.material.emissive.setHex(0x000000);
+      hoveredUnit = null;
+    }
+    renderer.domElement.style.cursor = 'grab';
+    tooltip.style.display = 'none';
+  }
+});
+
+renderer.domElement.addEventListener('pointerdown', (e) => {
+  pointerDownPos = { x: e.clientX, y: e.clientY };
+});
+
+renderer.domElement.addEventListener('pointerup', (e) => {
+  const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+  if (dist > 6) return;
+
+  updatePointer(e);
+  raycaster.setFromCamera(pointer, camera);
+  const intersects = raycaster.intersectObjects(interactiveObjects);
+
+  if (intersects.length > 0) {
+    const clicked = intersects[0].object;
+    const type = clicked.userData.type;
+    const targetBox = clicked.userData.parentUnit || clicked;
+
+    targetBox.scale.set(0.94, 0.94, 0.94);
+    setTimeout(() => targetBox.scale.set(1, 1, 1), 130);
+
+    if (type === 'input') {
+      toggleInputSig
