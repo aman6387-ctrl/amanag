@@ -63,7 +63,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <div id="hint">Click 3D Units to Control • Drag to orbit • Scroll to zoom</div>
 <div class="legend"><span>● Cyan</span> optical wave &nbsp; <span style="color:#ffbf69">● Amber</span> pump light</div>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 (() => {
@@ -466,4 +466,32 @@ renderer.domElement.addEventListener('pointerup', (e) => {
     setTimeout(() => targetBox.scale.set(1, 1, 1), 130);
 
     if (type === 'input') {
-      toggleInputSig
+      toggleInputSignal();
+    } else if (type === 'edfa') {
+      toggleEDFA();
+    } else if (type === 'output') {
+      inspectOutput();
+    }
+  }
+});
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), .05);
+  updateWaveVisuals(dt);
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+updateDisplays();
+})();
+</script>
+</body>
+</html>
